@@ -11,7 +11,10 @@ throughout.
    license key and key files are entered in SEO Utils. Open the right settings
    card with `open_setup_step`; the user pastes the value there and clicks
    Save. No setup action takes a secret. If the user pastes one in the chat
-   anyway, tell them not to and ask them to paste it in the app.
+   anyway, tell them not to and ask them to paste it in the app. The exception
+   is a site's IndexNow key, which the site itself publishes at `/<key>.txt`:
+   you may create a fresh key for a site that has none, or save the key the
+   user gives you, with `update_index_now_site_settings`.
 2. **Verify each step.** When the user says they saved something, run
    `get_setup_status` again and confirm the step is `ready` before you go on.
    Never report a step as done from the user's word alone.
