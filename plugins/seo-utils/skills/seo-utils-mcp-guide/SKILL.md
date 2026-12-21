@@ -2,7 +2,7 @@
 name: seo-utils-mcp-guide
 description: Use whenever the user asks about their SEO data or asks to run an SEO task through the SEO Utils MCP server (tools such as query_database, query_gsc, search_actions, read_action, lookup_action, write_action). Covers rank trackers ("my rankings", "my keywords"), Google Search Console, Google Business / GMB grids and reviews, LLM rank tracking, AI Visibility (brand share of voice in AI answers against competitors), keyword research and metrics, backlinks, competitors, SERP clustering, content briefs, log analysis and AI bots, indexing, site audits ("audit my site", crawl, broken links, noindex, technical SEO issues), automations and email. Tells you which tool to use (local SQL vs paid lookup vs write), which tables to query, and which action to run with which run tool. Also use it to set up SEO Utils, or when a tool says something is not set up yet.
 metadata:
-  version: "2.20.2"
+  version: "2.20.3"
 ---
 
 # SEO Utils MCP Tool Selection Guide
@@ -13,7 +13,7 @@ When the user asks about SEO data, use this guide to pick the correct tool.
 
 When the user wants to set up SEO Utils, or a tool answers that something is not set up yet (no DataForSEO login, no Google key, …):
 
-1. Call `get_setup_guide` with `{"skill_version": "2.20.2"}` and follow it. It works without the MCP add-on. If it refuses `skill_version`, call it again with no arguments: SEO Utils is older than this skill, so suggest the user update SEO Utils.
+1. Call `get_setup_guide` with `{"skill_version": "2.20.3"}` and follow it. It works without the MCP add-on. If it refuses `skill_version`, call it again with no arguments: SEO Utils is older than this skill, so suggest the user update SEO Utils.
 2. Follow `references/setup.md` when this folder has it. In short: keys and passwords go in the app, never in the chat (the one exception: you may create a fresh IndexNow key for a site that has none, or save the IndexNow key the user gives you); check each step with `get_setup_status` before going on; set up what the user's tools need first; finish with a first win, such as a small rank tracker.
 
 ## Questions about SEO Utils itself
@@ -54,7 +54,7 @@ The user has TWO types of SEO data:
 - Google Business Rank Tracker → `google_business_rank_tracker_*` tables
 - Google Business Reviews → `google_business_review_fetches`, `google_business_review_snapshots`, and the GLOBAL deduplicated `google_business_reviews` table — review rows are SHARED across businesses, so NEVER filter it alone. For a business's current reviews run the query in `describe_table google_business_reviews` with `query_database` (each review's state as of the latest completed run; a single snapshot holds only what that run fetched); over Remote Access, the `list_reviews` read gives the same list
 - Google Search Console data → `search_console_*` tables (use `query_gsc`); Google's AI Search clicks and impressions (AI Overviews and AI Mode) are in `search_console_ai_*`
-- LLM Rank Tracker → `llm_rank_tracker_*` tables
+- LLM Rank Tracker → `llm_rank_tracker_*` tables. For the answers themselves use `list_llm_rank_responses` (one snapshot day with `date`) and `get_llm_rank_response` (read): one answer's full text with its sources and brands, on this computer and over Remote Access (where the SQL tools are off by default)
 - AI Visibility explorations → `ai_visibility_explorations` (one row per exploration). Its numbers are app-internal JSON parts: read them with `get_ai_visibility_overview`, `get_ai_visibility_gaps`, `search_ai_mentions` and `get_ai_visibility_citations` (all read; free, from the cache), never with SQL. A different tool from the LLM Rank Tracker: it reads DataForSEO's database of collected AI answers instead of running the user's own prompts
 - Content Struct outlines → `content_struct*` tables
 - SERP Clustering → `serp_clustering_reports` + `serp_clustering_keywords` (parent_id = own id AND intersection_count NOT NULL → cluster parent; parent_id = 0 → unclustered orphan; else child of parent_id) + `serp_items` for the SERP URLs behind each keyword (filter to MAX(updated_at) per unique_id). WORD-ORDER TWIN FORK: a row with `serp_source_keyword_id` NOT NULL reused its twin's SERP (run with `reuse_word_order_twins=true`) — no SERP was bought for it, its own `serp_item_unique_id` rows in `serp_items` are NOT its results (never read its ranks/URLs through them), and its stored `intersection_count` describes the twin. Read clusters with the SQL the clustering tools print (it NULLs that count and names the twin in `serp_reused_from`); join `serp_items` only for rows where `serp_source_keyword_id IS NULL`
